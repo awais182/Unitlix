@@ -72,14 +72,29 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+def uploadKeyPropertiesFile = rootProject.file("app/upload-key.properties")
+def uploadKeyProperties = new Properties()
+if (uploadKeyPropertiesFile.exists()) {
+    uploadKeyProperties.load(new FileInputStream(uploadKeyPropertiesFile))
+}
+
+def isReleaseTask = gradle.startParameter.taskNames.any {
+    it.toLowerCase().contains("release")
+}
+if (isReleaseTask && !uploadKeyPropertiesFile.exists()) {
+    throw new GradleException(
+        "Missing android/app/upload-key.properties. Configure the Play upload key before building a release."
+    )
+}
+
 android {
     ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace "com.unitlix"
+    namespace "com.shahzaindevelopmentstudio.allunitconvertortool"
     defaultConfig {
-        applicationId "com.unitlix"
+        applicationId "com.shahzaindevelopmentstudio.allunitconvertortool"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
@@ -92,6 +107,14 @@ android {
             keyAlias 'androiddebugkey'
             keyPassword 'android'
         }
+        release {
+            if (uploadKeyPropertiesFile.exists()) {
+                storeFile file(uploadKeyProperties.getProperty("storeFile"))
+                storePassword uploadKeyProperties.getProperty("storePassword")
+                keyAlias uploadKeyProperties.getProperty("keyAlias")
+                keyPassword uploadKeyProperties.getProperty("keyPassword")
+            }
+        }
     }
     buildTypes {
         debug {
@@ -100,7 +123,7 @@ android {
         release {
             // Caution! In production, you need to generate your own keystore file.
             // see https://reactnative.dev/docs/signed-apk-android.
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
             minifyEnabled enableProguardInReleaseBuilds
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }

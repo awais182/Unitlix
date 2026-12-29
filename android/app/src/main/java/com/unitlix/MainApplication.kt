@@ -1,4 +1,4 @@
-package com.unitlix
+package com.shahzaindevelopmentstudio.allunitconvertortool
 
 import android.app.Application
 import com.facebook.react.PackageList

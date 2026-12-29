@@ -1,4 +1,4 @@
-package com.unitlix
+package com.shahzaindevelopmentstudio.allunitconvertortool
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
