@@ -1,0 +1,25 @@
+Title (24/30): Unitlix - Unit Converter
+
+Short description (80/80): Simple unit conversions for length, weight, temperature, volume, area and speed.
+
+Long description (1500-2000 characters):
+
+Unitlix makes everyday unit conversions easy to do and easy to read. Choose a category, enter a number, pick the units, and see the result straight away. No sign-up or setup is needed.
+
+Six useful categories
+• Length: convert meters, kilometers, centimeters, feet, inches, and miles.
+• Weight: switch between kilograms, grams, pounds, and ounces.
+• Temperature: compare Celsius, Fahrenheit, and Kelvin.
+• Volume: convert liters, milliliters, US gallons, and cups.
+• Area: work with square meters, square feet, and acres.
+• Speed: compare kilometers per hour, miles per hour, and meters per second.
+
+The converter updates as you type, so you can change the value and see the answer without extra steps. Tap a unit to choose another one, or swap the direction of the conversion when you need to work backwards. The layout keeps the input and answer together, with no menus to get in the way.
+
+Use the light or dark appearance to suit your preference. Settings also includes a short introduction to Unitlix, a plain-language privacy policy, and a link to rate the app on Google Play.
+
+Unitlix is useful when checking a recipe, planning a trip, measuring a room, comparing weights, or working through a quick homework question. It focuses on familiar metric and US/imperial units, with the most-used conversions close at hand.
+
+Your conversion is calculated on your device. Unitlix does not ask you to create an account, and the values you enter are not sent to a Unitlix server. The app has no advertisements or in-app purchases.
+
+Open Unitlix, choose what you are converting, and get on with your day.

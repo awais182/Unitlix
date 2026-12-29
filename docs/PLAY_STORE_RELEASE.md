@@ -29,6 +29,10 @@ The private keystore and its password properties are stored only under
 archive. Keep a separate, secure backup of the keystore and its credentials.
 Do not share the private key or upload it to source control.
 
+- Keystore: `android/app/upload-key.keystore`
+- Alias: `unitlix-upload`
+- Local Gradle credentials: `android/app/upload-key.properties`
+
 In Play Console, enroll the app in Play App Signing and use the generated key
 as the upload key. Upload the signed Android App Bundle (`.aab`) to a testing
 track first. The APK is provided for direct device installation and testing;

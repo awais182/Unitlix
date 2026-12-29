@@ -29,10 +29,15 @@ import {
   UNIT_CATEGORIES,
 } from './src/unitConverter';
 
-type Tab = 'Convert' | 'Settings';
+type Tab = 'Convert' | 'Quick' | 'Settings';
 type PickerTarget = 'from' | 'to' | null;
 type Theme = 'light' | 'dark';
 type Detail = 'about' | 'privacy' | 'rate' | null;
+type QuickConversion = {
+  category: UnitCategory;
+  fromUnit: Unit;
+  toUnit: Unit;
+};
 
 const APPLICATION_ID = 'com.shahzaindevelopmentstudio.allunitconvertortool';
 
@@ -61,6 +66,27 @@ const CATEGORIES = CATEGORY_IDS.map(id => {
   }
   return category;
 });
+
+const QUICK_CONVERSION_IDS = [
+  { category: 'length', from: 'km', to: 'mi' },
+  { category: 'weight', from: 'kg', to: 'lb' },
+  { category: 'temperature', from: 'c', to: 'f' },
+  { category: 'volume', from: 'l', to: 'cup' },
+] as const;
+
+const QUICK_CONVERSIONS: QuickConversion[] = QUICK_CONVERSION_IDS.map(
+  ({ category: categoryId, from, to }) => {
+    const category = CATEGORIES.find(item => item.id === categoryId);
+    if (!category) {
+      throw new Error(`Missing quick conversion category: ${categoryId}`);
+    }
+    return {
+      category,
+      fromUnit: getUnit(category, from),
+      toUnit: getUnit(category, to),
+    };
+  },
+);
 
 const LIGHT_COLORS = {
   background: '#F6F5F1',
@@ -149,6 +175,18 @@ function UnitlixApp() {
     setCategory(nextCategory);
     setFromUnit(units[0]);
     setToUnit(units[1]);
+  };
+
+  const selectQuickConversion = ({
+    category: nextCategory,
+    fromUnit: nextFromUnit,
+    toUnit: nextToUnit,
+  }: QuickConversion) => {
+    setCategory(nextCategory);
+    setFromUnit(nextFromUnit);
+    setToUnit(nextToUnit);
+    setAmount('1');
+    setTab('Convert');
   };
 
   const openPicker = (target: Exclude<PickerTarget, null>) => {
@@ -298,6 +336,8 @@ function UnitlixApp() {
                 </View>
               </View>
             </ScrollView>
+          ) : tab === 'Quick' ? (
+            <QuickScreen onSelect={selectQuickConversion} />
           ) : (
             <ScrollView
               contentContainerStyle={styles.screen}
@@ -351,7 +391,7 @@ function UnitlixApp() {
 
         {detail === null && (
           <View style={styles.bottomBar}>
-            {(['Convert', 'Settings'] as const).map(item => {
+            {(['Convert', 'Quick', 'Settings'] as const).map(item => {
               const selected = tab === item;
               return (
                 <Pressable
@@ -401,6 +441,49 @@ function UnitlixApp() {
         </Modal>
       </View>
     </AppStylesContext.Provider>
+  );
+}
+
+function QuickScreen({ onSelect }: { onSelect: (conversion: QuickConversion) => void }) {
+  const styles = useAppStyles();
+  return (
+    <ScrollView
+      contentContainerStyle={styles.screen}
+      showsVerticalScrollIndicator={false}
+    >
+      <Text style={styles.heading}>Quick conversions</Text>
+      <Text style={styles.intro}>A few useful ones, ready to go.</Text>
+      <View style={styles.quickList}>
+        {QUICK_CONVERSIONS.map(conversion => {
+          const { category, fromUnit, toUnit } = conversion;
+          const result = formatNumber(
+            convertValue(1, category, fromUnit.id, toUnit.id),
+          );
+          const categoryName = category.name === 'Mass' ? 'Weight' : category.name;
+          return (
+            <Pressable
+              accessibilityLabel={`Use ${fromUnit.name} to ${toUnit.name} quick conversion`}
+              accessibilityRole="button"
+              key={`${category.id}-${fromUnit.id}-${toUnit.id}`}
+              onPress={() => onSelect(conversion)}
+              style={({ pressed }) => [
+                styles.quickRow,
+                pressed && styles.pressed,
+              ]}
+              testID={`quick-${fromUnit.id}-to-${toUnit.id}`}
+            >
+              <View style={styles.quickCopy}>
+                <Text style={styles.quickCategory}>{categoryName}</Text>
+                <Text style={styles.quickPair}>
+                  {`1 ${fromUnit.symbol} → ${result} ${toUnit.symbol}`}
+                </Text>
+              </View>
+              <Text style={styles.settingsRowArrow}>›</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </ScrollView>
   );
 }
 
@@ -586,6 +669,14 @@ function getVisibleUnits(category: UnitCategory) {
     }
     return unit;
   });
+}
+
+function getUnit(category: UnitCategory, id: string) {
+  const unit = category.units.find(item => item.id === id);
+  if (!unit) {
+    throw new Error(`Missing ${id} unit in ${category.name}.`);
+  }
+  return unit;
 }
 
 function formatNumber(value: number) {
@@ -817,6 +908,31 @@ function createStyles(COLORS: Palette) {
     themeOptionTextSelected: {
       color: COLORS.surface,
       fontWeight: '700',
+    },
+    quickList: {
+      marginTop: 22,
+    },
+    quickRow: {
+      alignItems: 'center',
+      borderBottomColor: COLORS.line,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      minHeight: 76,
+      paddingVertical: 13,
+    },
+    quickCopy: {
+      flex: 1,
+    },
+    quickCategory: {
+      color: COLORS.muted,
+      fontSize: 11,
+      marginBottom: 5,
+    },
+    quickPair: {
+      color: COLORS.ink,
+      fontSize: 16,
+      fontWeight: '500',
     },
     settingsRow: {
       alignItems: 'center',
